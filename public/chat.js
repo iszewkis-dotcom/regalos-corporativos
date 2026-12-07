@@ -34,6 +34,33 @@ function agregarBurbuja(texto, de, horaTexto = hora()) {
   return div;
 }
 
+// Burbuja de imagen tipo WhatsApp: la foto con un pie de texto y la hora encima de la imagen.
+// Al hacer clic se abre en grande en otra pestaña.
+function agregarImagen({ url, alt }, horaTexto = hora()) {
+  if (typeof url !== "string" || !url.startsWith("/")) return; // solo imágenes de nuestro propio servidor
+  const div = document.createElement("div");
+  div.className = "burbuja agente imagen";
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.target = "_blank";
+  enlace.rel = "noopener";
+  const img = document.createElement("img");
+  img.src = url;
+  img.alt = alt || "Vista previa del producto";
+  img.loading = "lazy";
+  img.addEventListener("load", () => (conversacion.scrollTop = conversacion.scrollHeight));
+  enlace.appendChild(img);
+  const pie = document.createElement("div");
+  pie.className = "pie";
+  pie.textContent = "Vista previa referencial · el diseño final se confirma antes de imprimir";
+  const h = document.createElement("span");
+  h.className = "hora";
+  h.textContent = horaTexto;
+  div.append(enlace, pie, h);
+  conversacion.appendChild(div);
+  conversacion.scrollTop = conversacion.scrollHeight;
+}
+
 function mostrarEscribiendo(si) {
   estado.textContent = si ? "escribiendo..." : "en línea";
   let ind = document.getElementById("indicador");
@@ -65,6 +92,7 @@ async function enviar(texto) {
     });
     const datos = await r.json();
     mostrarEscribiendo(false);
+    (datos.imagenes ?? []).forEach((im) => agregarImagen(im));
     if (datos.respuesta) agregarBurbuja(datos.respuesta, "agente");
     else agregarBurbuja(datos.error || "Ocurrió un error.", "error");
   } catch {
@@ -94,7 +122,7 @@ document.getElementById("nueva").addEventListener("click", () => {
     const { mensajes } = await r.json();
     if (mensajes.length) {
       sugerencias.style.display = "none";
-      mensajes.forEach((m) => agregarBurbuja(m.texto, m.de, ""));
+      mensajes.forEach((m) => (m.imagen ? agregarImagen(m.imagen, "") : agregarBurbuja(m.texto, m.de, "")));
     } else {
       agregarBurbuja(
         "¡Hola! 👋 Soy el asistente de *Regalos Corporativos*. Hacemos regalos impresos en 3D para empresas de energía y combustibles. ¿Qué estás buscando?",

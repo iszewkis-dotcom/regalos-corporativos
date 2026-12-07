@@ -17,6 +17,7 @@ import {
   formatoCLP,
 } from "./guardrails.js";
 import * as db from "./db.js";
+import { COLORES, MARCA_POR_DEFECTO, resolverColor, limpiarTextoLogo } from "./prototipos.js";
 
 const IDS_PRODUCTOS = CATALOGO.productos.map((p) => p.id);
 
@@ -112,6 +113,33 @@ export const DEFINICIONES = [
       type: "object",
       properties: { pedido_id: { type: "string" } },
       required: ["pedido_id"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "mostrar_prototipo",
+    description:
+      "Muestra en el chat una IMAGEN de vista previa del producto con el color elegido y el nombre de la empresa " +
+      "del cliente como logo. Úsala ANTES del pago, idealmente justo después de cotizar, y siempre que el cliente " +
+      "quiera ver cómo quedaría su pedido. La imagen aparece sola en el chat (no pegues ningún link). " +
+      "Es una vista previa referencial: el diseño final se confirma antes de imprimir.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      properties: {
+        producto: { type: "string", enum: IDS_PRODUCTOS, description: "id del producto del catálogo." },
+        color: {
+          type: "string",
+          description:
+            `Color principal en español (${Object.keys(COLORES).join(", ")}) o código hex como #1E5AA8. ` +
+            "Cadena vacía para usar el color por defecto del producto.",
+        },
+        texto_logo: {
+          type: "string",
+          description: `Nombre de la empresa del cliente para el logo. Cadena vacía si no lo ha dado (se usa "${MARCA_POR_DEFECTO}").`,
+        },
+      },
+      required: ["producto", "color", "texto_logo"],
       additionalProperties: false,
     },
   },
@@ -295,12 +323,39 @@ function generar_link_pago({ pedido_id }, ctx) {
   };
 }
 
+function mostrar_prototipo({ producto, color, texto_logo }) {
+  const p = buscarProductoPorId(producto);
+  if (!p) throw new ErrorHerramienta(`El producto "${producto}" no existe en el catálogo.`);
+  const colorTexto = String(color ?? "").trim();
+  if (colorTexto && !resolverColor(colorTexto)) {
+    throw new ErrorHerramienta(
+      `No reconozco el color "${colorTexto}". Usa uno de estos: ${Object.keys(COLORES).join(", ")}, o un código hex (#RRGGBB).`
+    );
+  }
+  const logo = limpiarTextoLogo(texto_logo);
+  const porDefecto = !colorTexto && logo === MARCA_POR_DEFECTO;
+  // Sin personalización usamos la imagen fija del catálogo; si no, el servidor la dibuja al vuelo.
+  const imagen_url = porDefecto
+    ? `/productos/${p.id}.svg`
+    : "/api/prototipo?" + new URLSearchParams({ producto: p.id, color: colorTexto, texto: logo });
+  return {
+    mostrado_al_cliente: true,
+    imagen_url,
+    producto: p.nombre,
+    color: colorTexto || "color por defecto",
+    texto_logo: logo,
+    aviso:
+      "La imagen ya se mostró en el chat. Dile al cliente que es una vista previa REFERENCIAL y que el diseño final " +
+      "(con su logo real) se confirma con él antes de imprimir. No pegues el link de la imagen.",
+  };
+}
+
 function derivar_a_humano({ motivo, resumen, contacto }, ctx) {
   const id = db.guardarDerivacion({ sesion_id: ctx.sesionId, motivo, resumen, contacto, origen: "agente" });
   return { caso_id: id, estado: "pendiente", mensaje: "Un ejecutivo revisará el caso en horario hábil." };
 }
 
-const EJECUTORES = { buscar_productos, cotizar, crear_pedido, generar_link_pago, derivar_a_humano };
+const EJECUTORES = { buscar_productos, cotizar, crear_pedido, generar_link_pago, mostrar_prototipo, derivar_a_humano };
 
 // Punto único de entrada: devuelve el bloque tool_result que se le envía a Claude.
 export function ejecutarHerramienta(bloque, ctx) {

@@ -97,3 +97,9 @@ body {
   background: #00a884; color: #fff; cursor: pointer; display: grid; place-items: center;
 }
 .barra button:disabled { background: #8696a0; cursor: default; }
+
+/* Burbuja de imagen (prototipos), como una foto en WhatsApp */
+.burbuja.imagen { padding: 3px; width: min(300px, 75%); white-space: normal; }
+.burbuja.imagen img { display: block; width: 100%; height: auto; border-radius: 6px; background: #dfe5ea; }
+.burbuja.imagen .pie { font-size: .8rem; color: #54656f; padding: 5px 6px 0; }
+.burbuja.imagen .hora { margin: 2px 6px 0 10px; }

@@ -83,3 +83,42 @@ test("guardrail de salida detecta precios, plazos y descuentos inventados", () =
   assert.equal(g.revisarRespuesta("Te hago un 20% de descuento", msgs).length, 1);
   assert.deepEqual(g.revisarRespuesta("El llavero vale $3.490", []), []);
 });
+
+// ---------- Prototipos ----------
+const proto = await import("../src/prototipos.js");
+
+test("prototipo: usa Energía Andina si no hay nombre y la imagen fija del catálogo", () => {
+  const r = usar("mostrar_prototipo", { producto: "camion-cisterna-18", color: "", texto_logo: "" });
+  assert.equal(r._error, false);
+  assert.equal(r.texto_logo, "Energía Andina");
+  assert.equal(r.imagen_url, "/productos/camion-cisterna-18.svg");
+  assert.ok(fs.existsSync(path.join(import.meta.dirname, "..", "public", r.imagen_url)));
+});
+
+test("prototipo: color y nombre personalizados generan una URL dinámica", () => {
+  const r = usar("mostrar_prototipo", { producto: "llavero-surtidor", color: "Azul Marino", texto_logo: "Combustibles del Sur" });
+  assert.equal(r._error, false);
+  assert.match(r.imagen_url, /^\/api\/prototipo\?/);
+  const q = new URLSearchParams(r.imagen_url.split("?")[1]);
+  const svg = proto.generarPrototipoSVG({ producto_id: q.get("producto"), color: q.get("color"), texto_logo: q.get("texto") });
+  assert.match(svg, /Combustibles del Sur/);
+  assert.match(svg, /#0b3d5c/);
+  assert.match(svg, /VISTA PREVIA REFERENCIAL/);
+});
+
+test("prototipo: rechaza colores desconocidos y productos inexistentes", () => {
+  assert.equal(usar("mostrar_prototipo", { producto: "camion-cisterna-18", color: "fucsia galáctico", texto_logo: "" })._error, true);
+  assert.equal(usar("mostrar_prototipo", { producto: "avion", color: "", texto_logo: "" })._error, true);
+});
+
+test("prototipo: el texto del logo se escapa dentro del SVG", () => {
+  const svg = proto.generarPrototipoSVG({ producto_id: "trofeo-reconocimiento", texto_logo: '<script>alert("x")</script>' });
+  assert.doesNotMatch(svg, /<script>/);
+  assert.match(svg, /&lt;script&gt;/);
+});
+
+test("prototipo: hay una imagen por cada producto del catálogo", () => {
+  for (const p of g.CATALOGO.productos) {
+    assert.ok(fs.existsSync(path.join(import.meta.dirname, "..", "public", "productos", `${p.id}.svg`)), p.id);
+  }
+});
