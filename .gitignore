@@ -1,0 +1,13 @@
+# Secretos: NUNCA subir la API key
+.env
+
+# Dependencias
+node_modules/
+
+# Base de datos local (se crea sola al iniciar)
+data/*.db
+data/*.db-*
+
+# Sistema
+.DS_Store
+Thumbs.db

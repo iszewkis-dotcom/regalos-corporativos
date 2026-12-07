@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Regalos Corporativos · Chat</title>
+  <link rel="icon" href="logo-tienda.svg" />
+  <link rel="stylesheet" href="chat.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="encabezado">
+      <img class="avatar" src="logo-tienda.svg" alt="" />
+      <div class="info">
+        <div class="nombre">Regalos Corporativos</div>
+        <div class="estado" id="estado">en línea</div>
+      </div>
+      <button class="link-panel" id="nueva" type="button" title="Empezar otra conversación">Nuevo chat</button>
+      <a class="link-panel" href="panel.html" title="Panel del dueño">Panel del dueño</a>
+    </header>
+
+    <main class="conversacion" id="conversacion" aria-live="polite">
+      <div class="fecha">HOY</div>
+      <div class="aviso-cifrado">
+        🔒 Demo: los pagos son simulados. Las respuestas las genera un agente de IA.
+      </div>
+      <div class="tarjeta-ejemplo">
+        <img src="logo-energia-andina.svg" alt="Logo Energía Andina" />
+        <div>
+          <b>Cliente de ejemplo: Energía Andina</b><br />
+          <span>Empresa ficticia para la demo. Su logo (una gota con un rayo) se puede usar en los productos.</span>
+        </div>
+      </div>
+    </main>
+
+    <div class="sugerencias" id="sugerencias">
+      <button>Hola, ¿qué productos tienen?</button>
+      <button>Quiero 80 camiones cisterna con el logo de Energía Andina</button>
+      <button>¿Cuánto salen 250 llaveros?</button>
+      <button>Necesito 1.000 estaciones de servicio</button>
+    </div>
+
+    <form class="barra" id="formulario" autocomplete="off">
+      <input id="entrada" type="text" placeholder="Escribe un mensaje" maxlength="2000" aria-label="Mensaje" />
+      <button id="enviar" type="submit" aria-label="Enviar">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M1.1 21.8 23 12 1.1 2.2 1 9.8l15.7 2.2L1 14.2z"/></svg>
+      </button>
+    </form>
+  </div>
+  <script src="chat.js"></script>
+</body>
+</html>

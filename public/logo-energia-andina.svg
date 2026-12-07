@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Logo Energía Andina (empresa ficticia)">
+  <title>Energía Andina (marca ficticia de ejemplo)</title>
+  <circle cx="60" cy="60" r="58" fill="#0b3d5c"/>
+  <!-- Gota -->
+  <path d="M60 14 C60 14 28 52 28 74 a32 32 0 0 0 64 0 C92 52 60 14 60 14 Z" fill="#1fa2d6"/>
+  <!-- Rayo -->
+  <path d="M66 42 L46 78 H59 L53 100 L76 62 H62 Z" fill="#ffc627" stroke="#0b3d5c" stroke-width="2" stroke-linejoin="round"/>
+</svg>

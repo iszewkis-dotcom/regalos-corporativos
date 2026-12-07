@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel del dueño · Regalos Corporativos</title>
+  <link rel="icon" href="logo-tienda.svg" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Helvetica, Arial, sans-serif; background: #f0f2f5; color: #111b21; }
+    header { background: #008069; color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
+    header img { width: 40px; height: 40px; border-radius: 50%; background: #fff; }
+    header h1 { font-size: 1.2rem; margin: 0; flex: 1; }
+    header a { color: #fff; font-size: .9rem; }
+    main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: #fff; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 3px #0001; }
+    .kpi .valor { font-size: 1.5rem; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .titulo { color: #54656f; font-size: .85rem; }
+    section { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 20px; box-shadow: 0 1px 3px #0001; overflow-x: auto; }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e9edef; vertical-align: top; }
+    th { color: #54656f; font-weight: 600; font-size: .8rem; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .chip { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: .78rem; white-space: nowrap; }
+    .pendiente_pago, .pendiente { background: #fff3cd; color: #7a5b00; }
+    .pagado, .resuelto { background: #d9fdd3; color: #1e6b2a; }
+    .en_produccion, .en_atencion { background: #dbeafe; color: #1e40af; }
+    .despachado { background: #e0e7ff; color: #3730a3; }
+    .entregado { background: #e7f6f2; color: #00624f; }
+    .cancelado { background: #fde2e1; color: #8a1c1c; }
+    select { font: inherit; font-size: .82rem; padding: 2px 4px; }
+    .vacio { color: #667781; font-style: italic; }
+    .items { margin: 0; padding-left: 16px; }
+    .pie { color: #667781; font-size: .8rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo-tienda.svg" alt="" />
+    <h1>Panel del dueño · Regalos Corporativos</h1>
+    <a href="/">Ir al chat →</a>
+  </header>
+  <main>
+    <div class="resumen" id="resumen"></div>
+
+    <section>
+      <h2>Pedidos</h2>
+      <table>
+        <thead>
+          <tr><th>Pedido</th><th>Fecha</th><th>Cliente</th><th>Productos</th><th>Total</th><th>Plazo</th><th>Estado</th></tr>
+        </thead>
+        <tbody id="pedidos"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Casos derivados a un humano</h2>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Fecha</th><th>Motivo</th><th>Resumen</th><th>Contacto</th><th>Origen</th><th>Estado</th></tr>
+        </thead>
+        <tbody id="derivaciones"></tbody>
+      </table>
+    </section>
+    <p class="pie">Se actualiza solo cada 5 segundos. Demo: en producción este panel debe estar protegido con usuario y contraseña.</p>
+  </main>
+
+  <script>
+    const clp = (n) => "$" + Number(n).toLocaleString("es-CL");
+    const fecha = (iso) => new Date(iso).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" });
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const etiqueta = (e) => e.replace(/_/g, " ");
+
+    function selector(actual, opciones, tipo, id) {
+      return `<span class="chip ${actual}">${etiqueta(actual)}</span><br>
+        <select data-tipo="${tipo}" data-id="${esc(id)}" aria-label="Cambiar estado">
+          ${opciones.map((o) => `<option value="${o}" ${o === actual ? "selected" : ""}>${etiqueta(o)}</option>`).join("")}
+        </select>`;
+    }
+
+    async function cargar() {
+      if (document.activeElement?.tagName === "SELECT") return; // no recargar mientras eliges
+      const { pedidos, derivaciones, estados } = await (await fetch("/api/panel")).json();
+
+      const pagados = pedidos.filter((p) => !["pendiente_pago", "cancelado"].includes(p.estado));
+      const kpis = [
+        ["Pedidos", pedidos.length],
+        ["Pendientes de pago", pedidos.filter((p) => p.estado === "pendiente_pago").length],
+        ["Ventas pagadas", clp(pagados.reduce((s, p) => s + p.total, 0))],
+        ["Casos por atender", derivaciones.filter((d) => d.estado !== "resuelto").length],
+      ];
+      document.getElementById("resumen").innerHTML = kpis
+        .map(([t, v]) => `<div class="kpi"><div class="titulo">${t}</div><div class="valor">${v}</div></div>`)
+        .join("");
+
+      document.getElementById("pedidos").innerHTML = pedidos.length
+        ? pedidos.map((p) => `<tr>
+            <td><b>${esc(p.id)}</b><br><small>${esc(p.cotizacion_id)}</small></td>
+            <td>${fecha(p.creado_en)}</td>
+            <td><b>${esc(p.empresa)}</b><br>${esc(p.nombre)}<br><small>RUT ${esc(p.rut_empresa)}<br>${esc(p.correo)}<br>${esc(p.direccion)}</small></td>
+            <td><ul class="items">${p.items.map((i) => `<li>${i.cantidad} × ${esc(i.nombre)}${i.personalizacion ? ` <small>(${esc(i.personalizacion)})</small>` : ""}</li>`).join("")}</ul></td>
+            <td class="num">${clp(p.total)}${p.descuento_pct ? `<br><small>incl. ${p.descuento_pct}% dcto.</small>` : ""}</td>
+            <td class="num">${p.plazo_dias} días háb.</td>
+            <td>${selector(p.estado, estados, "pedidos", p.id)}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="7" class="vacio">Aún no hay pedidos. Haz uno desde el chat.</td></tr>`;
+
+      document.getElementById("derivaciones").innerHTML = derivaciones.length
+        ? derivaciones.map((d) => `<tr>
+            <td>${d.id}</td>
+            <td>${fecha(d.creado_en)}</td>
+            <td>${esc(d.motivo)}</td>
+            <td>${esc(d.resumen)}</td>
+            <td>${esc(d.contacto) || '<span class="vacio">—</span>'}</td>
+            <td><small>${esc(d.origen)}</small></td>
+            <td>${selector(d.estado, ["pendiente", "en_atencion", "resuelto"], "derivaciones", d.id)}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="7" class="vacio">No hay casos derivados.</td></tr>`;
+    }
+
+    document.addEventListener("change", async (e) => {
+      const s = e.target;
+      if (s.tagName !== "SELECT") return;
+      await fetch(`/api/${s.dataset.tipo}/${encodeURIComponent(s.dataset.id)}/estado`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado: s.value }),
+      });
+      s.blur();
+      cargar();
+    });
+
+    cargar();
+    setInterval(cargar, 5000);
+  </script>
+</body>
+</html>

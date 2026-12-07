@@ -1,0 +1,54 @@
+{
+  "moneda": "CLP",
+  "nota": "Precios por unidad en pesos chilenos. Este archivo es la ÚNICA fuente de productos y precios.",
+  "productos": [
+    {
+      "id": "estacion-servicio-15",
+      "nombre": "Estación de servicio en miniatura",
+      "medida": "15 cm",
+      "precio_unitario": 24990,
+      "personalizacion": "Colores y logo del cliente",
+      "categoria": "maqueta"
+    },
+    {
+      "id": "totem-precios-12",
+      "nombre": "Tótem de precios en miniatura",
+      "medida": "12 cm",
+      "precio_unitario": 14990,
+      "personalizacion": "Logo y textos",
+      "categoria": "maqueta"
+    },
+    {
+      "id": "camion-cisterna-18",
+      "nombre": "Camión cisterna a escala",
+      "medida": "18 cm",
+      "precio_unitario": 29990,
+      "personalizacion": "Colores y logo",
+      "categoria": "maqueta"
+    },
+    {
+      "id": "llavero-surtidor",
+      "nombre": "Llavero con forma de surtidor",
+      "medida": null,
+      "precio_unitario": 3490,
+      "personalizacion": "Logo o nombre",
+      "categoria": "accesorio"
+    },
+    {
+      "id": "trofeo-reconocimiento",
+      "nombre": "Trofeo de reconocimiento",
+      "medida": null,
+      "precio_unitario": 19990,
+      "personalizacion": "Nombre y año",
+      "categoria": "reconocimiento"
+    },
+    {
+      "id": "portalapices-logo",
+      "nombre": "Portalápices con logo",
+      "medida": null,
+      "precio_unitario": 8990,
+      "personalizacion": "Logo",
+      "categoria": "escritorio"
+    }
+  ]
+}
